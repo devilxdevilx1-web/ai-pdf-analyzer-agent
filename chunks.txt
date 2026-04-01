@@ -1,0 +1,1243 @@
+--- Chunk 0 ---
+MODULE 2: COMPILER I
+ Syntax Analysis — Complete Exam Guide
+ Lexical Analysis  Grammars  Parse Trees  Jack Analyzer
+■ Topics Covered
+13 Lessons + Assignments
+■ Exam Focus
+MCQs, Concepts, Examples
+✍■ Format
+Chapter Notes + 80+ MCQs
+TABLE OF CONTENTS
+#
+Chapter
+Page
+1
+Compiler Basics & Phases
+2
+2
+Le
+
+--- Chunk 1 ---
+S
+#
+Chapter
+Page
+1
+Compiler Basics & Phases
+2
+2
+Lexical Analysis
+4
+3
+Grammars
+6
+4
+Parse Trees & Parse Logic
+8
+5
+The Jack Analyzer
+10
+6
+MCQs — Lexical Analysis
+12
+7
+MCQs — Grammars
+14
+8
+MCQs — Parse Trees
+16
+9
+MCQs — Jack Analyzer & Mixed
+18
+
+CHAPTER 1: Compiler Basics & Phases
+A compiler is a progra
+
+--- Chunk 2 ---
+1: Compiler Basics & Phases
+A compiler is a program that translates source code written in a high-level language into machine code
+or an intermediate representation. Understanding the phases of a compiler is foundational for this entire
+module.
+1.1 The Six Phases of a Compiler
+Phase
+Input
+Output
+Key
+
+--- Chunk 3 ---
+he Six Phases of a Compiler
+Phase
+Input
+Output
+Key Task
+1. Lexical Analysis
+Source characters
+Token stream
+Tokenisation
+2. Syntax Analysis
+Token stream
+Parse Tree / AST
+Grammar checking
+3. Semantic Analysis
+Parse Tree
+Annotated tree
+Type checking
+4. IR Generation
+Annotated tree
+Intermediate code
+Cod
+
+--- Chunk 4 ---
+IR Generation
+Annotated tree
+Intermediate code
+Code lowering
+5. Optimisation
+IR code
+Optimised IR
+Speed / size
+6. Code Generation
+Optimised IR
+Machine code
+Target output
+1.2 Front-End vs Back-End
+Front-End (machine-independent): Lexical Analysis → Syntax Analysis → Semantic Analysis
+Back-End (machin
+
+--- Chunk 5 ---
+ntax Analysis → Semantic Analysis
+Back-End (machine-dependent): IR Generation → Optimisation → Code Generation
+■ Key Exam Points — Compiler Basics
+ Lexical analysis is also called scanning or tokenisation.
+ 
+ Syntax analysis is also called parsing.
+ 
+ The output of syntax analysis is a Parse Tree
+
+--- Chunk 6 ---
+
+ 
+ The output of syntax analysis is a Parse Tree or Abstract Syntax Tree (AST).
+ 
+ Semantic analysis handles type checking and scope resolution.
+ 
+ A compiler works in a single pass or multiple passes depending on design.
+ 
+CHAPTER 2: Lexical Analysis
+Lexical analysis is the first phase of a com
+
+--- Chunk 7 ---
+lysis
+Lexical analysis is the first phase of a compiler. It reads the stream of characters from the source file
+and groups them into meaningful units called tokens.
+2.1 What is a Token?
+A token is a pair: (token-type, attribute-value). For example, the assignment x = 5 + y produces:
+Lexeme
+Token Typ
+
+--- Chunk 8 ---
+he assignment x = 5 + y produces:
+Lexeme
+Token Type
+Example Attribute
+x
+IDENTIFIER
+x
+=
+OPERATOR
+assign
+5
+INTEGER
+5
++
+OPERATOR
+plus
+y
+IDENTIFIER
+y
+2.2 Token Categories
+ Keywords: Reserved words — if, while, class, return
+ 
+ Identifiers: User-defined names — myVar, count, total
+ 
+ Literals / Consta
+
+--- Chunk 9 ---
+ names — myVar, count, total
+ 
+ Literals / Constants: 42, 3.14, 'hello', true
+ 
+ Operators: +, -, *, /, =, ==, !=, <, >
+ 
+ Punctuation / Symbols: { } ( ) ; , .
+ 
+ Whitespace & Comments: discarded by the lexer
+ 
+2.3 The Lexer (Scanner)
+The lexer uses Finite Automata (FA) and Regular Expressions t
+
+--- Chunk 10 ---
+ses Finite Automata (FA) and Regular Expressions to recognise tokens. A Deterministic
+Finite Automaton (DFA) is preferred in practice because each state transition is unique.
+2.4 Regular Expressions for Tokens
+INTEGER : [0-9]+
+IDENT : [a-zA-Z_][a-zA-Z0-9_]*
+STRING : '"' [^"\n]* '"'
+■ Key Exam Points
+
+--- Chunk 11 ---
+Z0-9_]*
+STRING : '"' [^"\n]* '"'
+■ Key Exam Points — Lexical Analysis
+ The lexer removes whitespace and comments from the token stream.
+ 
+ A lexeme is the actual character sequence; a token is the classification.
+ 
+ Regular expressions describe the pattern of each token class.
+ 
+ DFAs are used b
+
+--- Chunk 12 ---
+e pattern of each token class.
+ 
+ DFAs are used because they run in O(n) time (no backtracking).
+ 
+ Keywords are typically recognised as identifiers first, then reclassified.
+ 
+ The lexer reports lexical errors (e.g., illegal characters like @ in many languages).
+ 
+CHAPTER 3: Grammars
+A formal gr
+
+--- Chunk 13 ---
+many languages).
+ 
+CHAPTER 3: Grammars
+A formal grammar specifies the syntactic rules of a programming language. It defines which
+sequences of tokens form valid programs.
+3.1 Context-Free Grammar (CFG)
+A CFG is a 4-tuple G = (V, Σ, R, S):
+ V — set of non-terminal symbols (variables)
+ 
+ Σ — set of 
+
+--- Chunk 14 ---
+f non-terminal symbols (variables)
+ 
+ Σ — set of terminal symbols (tokens from lexer)
+ 
+ R — set of production rules of the form A → α
+ 
+ S — the start symbol
+ 
+3.2 Terminals vs Non-Terminals
+Terminals
+Non-Terminals
+Actual tokens from the lexer
+Abstract grammar variables
+Cannot be broken down fur
+
+--- Chunk 15 ---
+stract grammar variables
+Cannot be broken down further
+Expand into other symbols via rules
+Examples: if, +, 42, identifier
+Examples: <expr>, <stmt>, <program>
+Appear as leaves in parse tree
+Appear as internal nodes in parse tree
+3.3 BNF & EBNF Notation
+Backus-Naur Form (BNF) is the standard notation
+
+--- Chunk 16 ---
+on
+Backus-Naur Form (BNF) is the standard notation for grammars:
+<expr> ::= <term> | <expr> '+' <term> | <expr> '-' <term>
+<term> ::= <factor> | <term> '*' <factor>
+<factor> ::= '(' <expr> ')' | INTEGER | IDENTIFIER
+Extended BNF (EBNF) adds:
+ { } — zero or more repetitions
+ 
+ [ ] — zero or one (op
+
+--- Chunk 17 ---
+zero or more repetitions
+ 
+ [ ] — zero or one (optional)
+ 
+ ( ) — grouping
+ 
+3.4 Ambiguous Grammars
+A grammar is ambiguous if a sentence can be derived by more than one parse tree. Compilers require
+unambiguous grammars. Ambiguity is often resolved by operator precedence and associativity rules.
+
+
+
+--- Chunk 18 ---
+ by operator precedence and associativity rules.
+
+■ Key Exam Points — Grammars
+ CFGs are more powerful than Regular Expressions (they handle nesting).
+ 
+ Left-recursive grammars cause problems for top-down parsers; must be eliminated.
+ 
+ Right-recursive grammars are fine for recursive-descent par
+
+--- Chunk 19 ---
+ursive grammars are fine for recursive-descent parsers.
+ 
+ Operator precedence: * before + — handled by grammar hierarchy.
+ 
+ The language of a grammar = all strings derivable from the start symbol.
+ 
+ A derivation is a sequence of rule applications from S to a sentence.
+ 
+CHAPTER 4: Parse Trees 
+
+--- Chunk 20 ---
+ns from S to a sentence.
+ 
+CHAPTER 4: Parse Trees & Parse Logic
+A parse tree (also called a concrete syntax tree) is a tree that represents the syntactic structure of a
+string according to a grammar. Parsing is the process of constructing this tree.
+4.1 Parse Tree Structure
+ The root is the start s
+
+--- Chunk 21 ---
+4.1 Parse Tree Structure
+ The root is the start symbol S
+ 
+ Internal nodes are non-terminals
+ 
+ Leaves are terminals (actual tokens)
+ 
+ Reading the leaves left-to-right gives the original input string
+ 
+4.2 Top-Down vs Bottom-Up Parsing
+Attribute
+Top-Down (LL)
+Bottom-Up (LR)
+Direction
+Root → Lea
+
+--- Chunk 22 ---
+
+Top-Down (LL)
+Bottom-Up (LR)
+Direction
+Root → Leaves
+Leaves → Root
+Strategy
+Predict & Match
+Shift & Reduce
+Common Types
+Recursive Descent, LL(1)
+LR(0), SLR, LALR, LR(1)
+Grammar
+LL(k) grammars
+LR(k) grammars
+Power
+Less powerful
+More powerful
+Example Tool
+Hand-written parsers
+yacc / bison
+4.3 Recursi
+
+--- Chunk 23 ---
+Tool
+Hand-written parsers
+yacc / bison
+4.3 Recursive Descent Parsing
+A recursive descent parser is a top-down parser where each non-terminal in the grammar
+corresponds to one function in the parser code. It reads input tokens and calls sub-functions to match
+productions.
+function parseExpr():
+left =
+
+--- Chunk 24 ---
+to match
+productions.
+function parseExpr():
+left = parseTerm()
+while currentToken in ['+', '-']:
+op = consume()
+right = parseTerm()
+left = BinaryOp(op, left, right)
+return left
+4.4 First and Follow Sets (LL Parsing)
+FIRST(A) = set of terminals that can begin strings derived from A. Used to choose wh
+
+--- Chunk 25 ---
+an begin strings derived from A. Used to choose which production to
+apply.
+FOLLOW(A) = set of terminals that can appear immediately after A. Used when FIRST contains ε.
+
+■ Key Exam Points — Parse Trees & Parsing
+ An AST (Abstract Syntax Tree) is a simplified parse tree — it omits punctuation nodes.
+
+--- Chunk 26 ---
+implified parse tree — it omits punctuation nodes.
+ 
+ LL(1) means: Left-to-right scan, Leftmost derivation, 1 token lookahead.
+ 
+ LR(1) means: Left-to-right scan, Rightmost derivation (reversed), 1 token lookahead.
+ 
+ Shift: push token onto stack. Reduce: pop matched right-hand side, push LHS.
+ 
+
+
+--- Chunk 27 ---
+ Reduce: pop matched right-hand side, push LHS.
+ 
+ Parsing fails when: unexpected token encountered or stack mismatch.
+ 
+ Left-recursion must be eliminated for LL parsers (causes infinite loops).
+ 
+CHAPTER 5: The Jack Analyzer
+The Jack language is a simple object-based language used in the nand2te
+
+--- Chunk 28 ---
+a simple object-based language used in the nand2tetris course. Its syntax
+analyzer has two components: a JackTokenizer (lexer) and a CompilationEngine (parser).
+5.1 Jack Token Types
+Token Type
+Examples
+Notes
+keyword
+class method function constructor
+Reserved words
+symbol
+{ } ( ) [ ] . , ; + - * / & 
+
+--- Chunk 29 ---
+Reserved words
+symbol
+{ } ( ) [ ] . , ; + - * / & | < > = ~
+Punctuation & operators
+integerConstant
+0 to 32767
+16-bit non-negative integers
+stringConstant
+"hello world"
+No newline or double-quote inside
+identifier
+myVar, Square, count
+Letters, digits, underscore; not digit-start
+5.2 Jack Grammar (Si
+
+--- Chunk 30 ---
+, underscore; not digit-start
+5.2 Jack Grammar (Simplified)
+class : 'class' className '{' classVarDec* subroutineDec* '}'
+classVarDec : ('static'|'field') type varName (',' varName)* ';'
+subroutineDec: ('constructor'|'function'|'method') ('void'|type)
+subroutineName '(' parameterList ')' subroutineB
+
+--- Chunk 31 ---
+)
+subroutineName '(' parameterList ')' subroutineBody
+statements : statement*
+statement : letStatement | ifStatement | whileStatement
+| doStatement | returnStatement
+expression : term (op term)*
+term : intConst | strConst | keywordConst | varName
+| varName '[' expr ']' | subroutineCall | '(' expr ')
+
+--- Chunk 32 ---
+arName '[' expr ']' | subroutineCall | '(' expr ')'
+| unaryOp term
+5.3 XML Output Format
+The Jack Analyzer outputs structured XML that mirrors the parse tree. Each grammar rule wraps its
+content in matching XML tags:
+<class>
+<keyword> class </keyword>
+<identifier> Main </identifier>
+<symbol> { </sym
+
+--- Chunk 33 ---
+>
+<identifier> Main </identifier>
+<symbol> { </symbol>
+...
+</class>
+
+■ Key Exam Points — Jack Analyzer
+ The tokenizer reads one token at a time and classifies it.
+ 
+ The compilation engine is a recursive descent parser.
+ 
+ Each compile method handles one grammar rule (e.g., compileClass, compileS
+
+--- Chunk 34 ---
+les one grammar rule (e.g., compileClass, compileStatements).
+ 
+ Jack uses LL parsing — one token lookahead is sufficient.
+ 
+ String constants exclude the surrounding double-quotes from the token value.
+ 
+ Comments (// ... and /* ... */) are ignored by the tokenizer.
+ 
+COMPREHENSIVE MCQ BANK
+ 80+
+
+--- Chunk 35 ---
+ed by the tokenizer.
+ 
+COMPREHENSIVE MCQ BANK
+ 80+ Questions with Answers & Explanations
+MCQ SET 1: Compiler Basics & Phases
+Q1. What is the FIRST phase of a compiler?
+(A) Semantic Analysis
+(B) Syntax Analysis
+(C) Lexical Analysis ✓
+(D) Code Generation
+■ Lexical analysis (scanning) is always the fir
+
+--- Chunk 36 ---
+on
+■ Lexical analysis (scanning) is always the first phase — it converts raw characters into tokens.
+Q2. Which data structure is produced by syntax analysis?
+(A) Symbol Table
+(B) Parse Tree / AST ✓
+(C) Token Stream
+(D) Intermediate Code
+■ Syntax analysis (parsing) constructs a Parse Tree or Abstract
+
+--- Chunk 37 ---
+ysis (parsing) constructs a Parse Tree or Abstract Syntax Tree (AST) from the token
+stream.
+Q3. Which phases form the FRONT-END of a compiler?
+(A) IR Gen, Optimisation, Code Gen
+(B) Lexical, Syntax, Semantic Analysis ✓
+(C) Lexical Analysis only
+(D) Semantic Analysis and Code Gen
+■ The front-end is m
+
+--- Chunk 38 ---
+emantic Analysis and Code Gen
+■ The front-end is machine-independent and consists of Lexical, Syntax, and Semantic Analysis.
+Q4. Semantic analysis is primarily responsible for:
+(A) Grouping characters into tokens
+(B) Checking grammar rules
+(C) Type checking and scope resolution ✓
+(D) Generating mach
+
+--- Chunk 39 ---
+hecking and scope resolution ✓
+(D) Generating machine code
+■ Semantic analysis checks that the program is meaningful — it handles type checking, undefined
+variables, and scope.
+Q5. A compiler that makes only one pass over the source code is called:
+(A) Multi-pass compiler
+(B) Single-pass compiler ✓
+
+
+--- Chunk 40 ---
+A) Multi-pass compiler
+(B) Single-pass compiler ✓
+(C) Cross compiler
+(D) Bootstrapping compiler
+■ A single-pass compiler processes the source file exactly once, performing all phases in sequence.
+Q6. The output of the ENTIRE compiler pipeline is:
+(A) A parse tree
+(B) A token stream
+(C) Machine code 
+
+--- Chunk 41 ---
+ A parse tree
+(B) A token stream
+(C) Machine code or object code ✓
+
+(D) An annotated AST
+■ The final output of a compiler is machine code (or object code / bytecode depending on the target).
+
+MCQ SET 2: Lexical Analysis
+Q7. What is the correct definition of a TOKEN?
+(A) A single character from sourc
+
+--- Chunk 42 ---
+tion of a TOKEN?
+(A) A single character from source code
+(B) A pair (token-type, attribute-value) ✓
+(C) A line of source code
+(D) A grammar production rule
+■ A token is a classification pair: the type (e.g., INTEGER, IDENTIFIER) and its value (the actual lexeme).
+Q8. The actual string of characters 
+
+--- Chunk 43 ---
+tual lexeme).
+Q8. The actual string of characters matched by a token pattern is called a:
+(A) Token
+(B) Lexeme ✓
+(C) Symbol
+(D) Terminal
+■ A lexeme is the actual character sequence (e.g., 'while'), while a token is its classification (KEYWORD).
+Q9. Which of the following is a KEYWORD token?
+(A) myVa
+
+--- Chunk 44 ---
+hich of the following is a KEYWORD token?
+(A) myVariable
+(B) 42
+(C) while ✓
+(D) +
+■ Keywords are reserved words defined by the language, such as 'while', 'if', 'class'.
+Q10. Whitespace and comments are typically:
+(A) Stored as special tokens
+(B) Passed to the parser
+(C) Discarded by the lexer ✓
+(D) 
+
+--- Chunk 45 ---
+ed to the parser
+(C) Discarded by the lexer ✓
+(D) Used for semantic analysis
+■ The lexer skips whitespace and comments — they are not passed to the parser.
+Q11. Which mathematical model underlies lexical analysis?
+(A) Context-Free Grammars
+(B) Pushdown Automata
+(C) Regular Expressions and Finite Aut
+
+--- Chunk 46 ---
+wn Automata
+(C) Regular Expressions and Finite Automata ✓
+(D) Turing Machines
+■ Token patterns are described by regular expressions, which are recognised by Finite Automata
+(DFAs/NFAs).
+Q12. A Deterministic Finite Automaton (DFA) is preferred for lexing because:
+(A) It supports recursion
+(B) Each st
+
+--- Chunk 47 ---
+ing because:
+(A) It supports recursion
+(B) Each state has exactly one transition per input symbol (no backtracking) ✓
+(C) It can handle nested structures
+(D) It uses less memory than NFA
+■ DFAs run in O(n) time with no backtracking, making them efficient for lexical analysis.
+Q13. Given: int count =
+
+--- Chunk 48 ---
+ient for lexical analysis.
+Q13. Given: int count = 10; — how many tokens are produced?
+(A) 3
+
+(B) 4
+(C) 5 ✓
+(D) 6
+■ Tokens: 'int' (keyword), 'count' (identifier), '=' (operator), '10' (integer), ';' (symbol) = 5 tokens.
+Q14. Which regular expression correctly matches an identifier (letter or undersc
+
+--- Chunk 49 ---
+correctly matches an identifier (letter or underscore,
+followed by letters/digits/underscores)?
+(A) [0-9]+
+(B) [a-zA-Z_][a-zA-Z0-9_]* ✓
+(C) [a-z]*
+(D) [a-zA-Z]+[0-9]*
+■ [a-zA-Z_] ensures it starts with a letter or underscore; [a-zA-Z0-9_]* allows subsequent
+alphanumeric/underscore characters.
+Q15. A
+
+--- Chunk 50 ---
+sequent
+alphanumeric/underscore characters.
+Q15. A LEXICAL ERROR occurs when:
+(A) A variable is used before declaration
+(B) The grammar rule is violated
+(C) An illegal character is encountered in the source ✓
+(D) A type mismatch is found
+■ Lexical errors involve characters that don't match any valid
+
+--- Chunk 51 ---
+rors involve characters that don't match any valid token pattern (e.g., '$' in Java).
+Q16. The lexer is also known as:
+(A) Parser
+(B) Scanner ✓
+(C) Code generator
+(D) Optimizer
+■ The lexer is commonly called a scanner or tokeniser.
+
+MCQ SET 3: Grammars
+Q17. A Context-Free Grammar (CFG) is defined as
+
+--- Chunk 52 ---
+rs
+Q17. A Context-Free Grammar (CFG) is defined as a 4-tuple. Which is NOT part of it?
+(A) Non-terminals (V)
+(B) Start symbol (S)
+(C) Parse table (P) ✓
+(D) Production rules (R)
+■ A CFG is G = (V, Σ, R, S) — Variables, Terminals, Rules, Start symbol. There is no 'parse table' in the
+definition.
+Q18. 
+
+--- Chunk 53 ---
+There is no 'parse table' in the
+definition.
+Q18. Terminals in a grammar are:
+(A) Variables that expand into other symbols
+(B) Actual tokens from the lexer that cannot expand further ✓
+(C) Rules written in EBNF
+(D) The starting symbol of the grammar
+■ Terminals are the actual tokens (leaves of the p
+
+--- Chunk 54 ---
+■ Terminals are the actual tokens (leaves of the parse tree) — they cannot be expanded further.
+Q19. Non-terminals in a grammar are:
+(A) Keywords of the language
+(B) Abstract grammar variables that expand via production rules ✓
+(C) Symbols produced by the lexer
+(D) Tokens from the source code
+■ Non-
+
+--- Chunk 55 ---
+y the lexer
+(D) Tokens from the source code
+■ Non-terminals are placeholders (variables) in grammar rules — they appear as internal nodes in parse
+trees.
+Q20. A grammar is said to be AMBIGUOUS if:
+(A) It has more rules than terminals
+(B) A string has more than one parse tree under that grammar ✓
+(C)
+
+--- Chunk 56 ---
+ more than one parse tree under that grammar ✓
+(C) It contains left-recursive rules
+(D) It uses EBNF notation
+■ Ambiguity means a string can be derived in multiple ways, producing different parse trees. This is
+problematic for compilers.
+Q21. Left recursion in grammar rules causes problems for:
+(A) 
+
+--- Chunk 57 ---
+cursion in grammar rules causes problems for:
+(A) Bottom-up LR parsers
+(B) Top-down LL parsers ✓
+(C) Lexical analysers
+(D) Semantic analysers
+■ Top-down (LL/recursive descent) parsers loop infinitely with left-recursive rules like A → A α.
+Q22. In EBNF, curly braces { } denote:
+(A) Exactly one occur
+
+--- Chunk 58 ---
+NF, curly braces { } denote:
+(A) Exactly one occurrence
+(B) Zero or one occurrence
+(C) Zero or more occurrences ✓
+(D) One or more occurrences
+■ In EBNF, { } means zero or more repetitions (Kleene star), [ ] means optional (0 or 1), ( ) means
+grouping.
+
+Q23. Which grammar formalism is MORE POWERFUL t
+
+--- Chunk 59 ---
+.
+
+Q23. Which grammar formalism is MORE POWERFUL than Regular Expressions?
+(A) Finite Automata
+(B) Regular Grammars
+(C) Context-Free Grammars ✓
+(D) Regular Expressions themselves
+■ CFGs can describe nested and recursive structures (like balanced parentheses) that regular
+expressions cannot.
+Q24. The
+
+--- Chunk 60 ---
+ntheses) that regular
+expressions cannot.
+Q24. The production rule ::= '+' is an example of:
+(A) Right recursion
+(B) Left recursion ✓
+(C) Mutual recursion
+(D) Indirect recursion
+■ The non-terminal appears on the leftmost position of its own right-hand side — this is left recursion.
+Q25. Operator pre
+
+--- Chunk 61 ---
+d side — this is left recursion.
+Q25. Operator precedence in expressions is encoded in a grammar by:
+(A) Using more non-terminals in a hierarchy ✓
+(B) Adding more terminals
+(C) Using ambiguous rules
+(D) Removing all recursion
+■ Precedence is encoded via grammar hierarchy: → , → , etc., giving * high
+
+--- Chunk 62 ---
+via grammar hierarchy: → , → , etc., giving * higher precedence than +.
+Q26. In BNF, the symbol '|' means:
+(A) Concatenation
+(B) Optional
+(C) Alternation (OR) ✓
+(D) Repetition
+■ The pipe symbol | in BNF separates alternative productions for the same non-terminal.
+
+MCQ SET 4: Parse Trees & Parse Logi
+
+--- Chunk 63 ---
+non-terminal.
+
+MCQ SET 4: Parse Trees & Parse Logic
+Q27. In a parse tree, INTERNAL NODES represent:
+(A) Tokens from the lexer
+(B) Non-terminals from the grammar ✓
+(C) Operators only
+(D) Error productions
+■ Internal nodes of a parse tree are non-terminals. Leaves are terminals (actual tokens).
+Q28. R
+
+--- Chunk 64 ---
+nals. Leaves are terminals (actual tokens).
+Q28. Reading the LEAVES of a parse tree from left to right gives:
+(A) The list of grammar rules applied
+(B) The original input string (sentence) ✓
+(C) The intermediate code
+(D) The symbol table
+■ The leaves of a parse tree, read left-to-right, reconstruct 
+
+--- Chunk 65 ---
+ of a parse tree, read left-to-right, reconstruct the original source string.
+Q29. An Abstract Syntax Tree (AST) differs from a parse tree in that it:
+(A) Contains all grammar symbols including punctuation
+(B) Omits unnecessary nodes like punctuation, producing a more compact tree ✓
+(C) Is built bot
+
+--- Chunk 66 ---
+, producing a more compact tree ✓
+(C) Is built bottom-up only
+(D) Only contains terminal nodes
+■ An AST strips out syntactic 'noise' (brackets, semicolons, etc.) keeping only semantically meaningful
+nodes.
+Q30. Top-down parsing builds the parse tree:
+(A) From leaves to root
+(B) From root to leaves ✓
+
+--- Chunk 67 ---
+
+(A) From leaves to root
+(B) From root to leaves ✓
+(C) Randomly
+(D) From right to left
+■ Top-down parsers start from the start symbol (root) and work downward, predicting which production to
+apply.
+Q31. Bottom-up parsing uses which two key operations?
+(A) Push and Pop
+(B) Predict and Match
+(C) Shift
+
+--- Chunk 68 ---
+?
+(A) Push and Pop
+(B) Predict and Match
+(C) Shift and Reduce ✓
+(D) Read and Write
+■ LR (bottom-up) parsers use Shift (push token) and Reduce (apply production rule in reverse)
+operations.
+Q32. LL(1) parsing uses how many tokens of lookahead?
+(A) 0
+(B) 1 ✓
+(C) 2
+(D) Unlimited
+■ LL(1) uses exactly 1 
+
+--- Chunk 69 ---
+B) 1 ✓
+(C) 2
+(D) Unlimited
+■ LL(1) uses exactly 1 token of lookahead to decide which production to apply.
+Q33. A recursive descent parser implements each grammar non-terminal as:
+
+(A) A loop
+(B) A separate function/procedure ✓
+(C) A table entry
+(D) A stack element
+■ In recursive descent parsing, eac
+
+--- Chunk 70 ---
+ stack element
+■ In recursive descent parsing, each non-terminal maps to a function that handles that rule.
+Q34. The FIRST set of a non-terminal A is:
+(A) The set of terminals that can follow A in any derivation
+(B) The set of terminals that can begin strings derived from A ✓
+(C) The set of all non-
+
+--- Chunk 71 ---
+n strings derived from A ✓
+(C) The set of all non-terminals reachable from A
+(D) The first production rule for A
+■ FIRST(A) tells us which terminals can appear at the beginning of any string derivable from A.
+Q35. The FOLLOW set is used when:
+(A) The FIRST set contains ε (epsilon/empty) ✓
+(B) The gr
+
+--- Chunk 72 ---
+ FIRST set contains ε (epsilon/empty) ✓
+(B) The grammar is left-recursive
+(C) The parser encounters an error
+(D) The token stream is empty
+■ FOLLOW sets are consulted when ε is in FIRST(A) to determine when to apply the ε-production.
+Q36. Parsing fails when the parser encounters:
+(A) A correct token
+
+--- Chunk 73 ---
+ls when the parser encounters:
+(A) A correct token in the right position
+(B) A keyword
+(C) A token that does not match any expected token at that point ✓
+(D) A non-terminal
+■ Parsing fails on a syntax error — when the next token doesn't match any production or expected
+terminal.
+
+MCQ SET 5: The Jack
+
+--- Chunk 74 ---
+duction or expected
+terminal.
+
+MCQ SET 5: The Jack Analyzer
+Q37. The Jack Analyzer consists of which two main components?
+(A) Compiler and Linker
+(B) JackTokenizer and CompilationEngine ✓
+(C) Lexer and Code Generator
+(D) Scanner and Optimizer
+■ The Jack Analyzer is split into a JackTokenizer (lexer)
+
+--- Chunk 75 ---
+ack Analyzer is split into a JackTokenizer (lexer) and a CompilationEngine (recursive descent
+parser).
+Q38. In Jack, which of the following is a valid integerConstant?
+(A) -1
+(B) 32768
+(C) 0 ✓
+(D) 3.14
+■ Jack integer constants are non-negative integers from 0 to 32767. Negative numbers and floats ar
+
+--- Chunk 76 ---
+rs from 0 to 32767. Negative numbers and floats are not
+valid integerConstants.
+Q39. Which Jack token type does 'while' belong to?
+(A) identifier
+(B) symbol
+(C) keyword ✓
+(D) stringConstant
+■ 'while' is a reserved word in Jack — it is classified as a keyword token.
+Q40. Which character is NOT a vali
+
+--- Chunk 77 ---
+ keyword token.
+Q40. Which character is NOT a valid Jack symbol?
+(A) {
+(B) ;
+(C) @ ✓
+(D) +
+■ The @ character is not part of Jack's symbol set. Valid symbols include { } ( ) [ ] . , ; + - * / & | < > = ~
+Q41. In Jack, string constants:
+(A) Can contain newlines
+(B) Can contain double-quote characters
+
+
+--- Chunk 78 ---
+ newlines
+(B) Can contain double-quote characters
+(C) Cannot contain newlines or double-quote characters ✓
+(D) Must be single-quoted
+■ Jack string constants are delimited by double-quotes and cannot contain newline or double-quote
+characters inside.
+Q42. The CompilationEngine in the Jack Analyzer us
+
+--- Chunk 79 ---
+Q42. The CompilationEngine in the Jack Analyzer uses which parsing strategy?
+(A) LR(0) bottom-up parsing
+(B) LALR(1) parsing
+(C) Recursive descent (top-down) parsing ✓
+(D) Earley parsing
+■ The Jack CompilationEngine is a recursive descent (top-down) parser — one function per grammar
+rule.
+
+Q43. What
+
+--- Chunk 80 ---
+parser — one function per grammar
+rule.
+
+Q43. What does the Jack Analyzer output?
+(A) Machine code
+(B) Bytecode for the VM
+(C) Structured XML representing the parse tree ✓
+(D) A symbol table
+■ The Jack Analyzer (as defined in nand2tetris) outputs structured XML that mirrors the parse tree
+structure.
+
+--- Chunk 81 ---
+uctured XML that mirrors the parse tree
+structure.
+Q44. Which method would you call to parse a 'while' statement in the CompilationEngine?
+(A) compileExpression()
+(B) compileStatements()
+(C) compileWhile() ✓
+(D) compileTerm()
+■ Each statement type has its own compile method: compileWhile() handles '
+
+--- Chunk 82 ---
+s its own compile method: compileWhile() handles 'while' statements
+specifically.
+Q45. In the Jack XML output, what tag wraps a complete class definition?
+(A) <program>
+(B) <class> ✓
+(C) <module>
+(D) <declaration>
+■ The top-level Jack grammar rule is 'class', so the entire class definition is wrappe
+
+--- Chunk 83 ---
+ 'class', so the entire class definition is wrapped in ... tags.
+Q46. Jack identifiers must:
+(A) Start with a digit
+(B) Contain only uppercase letters
+(C) Start with a letter or underscore, followed by letters/digits/underscores ✓
+(D) Be shorter than 8 characters
+■ Jack identifiers follow standard n
+
+--- Chunk 84 ---
+ 8 characters
+■ Jack identifiers follow standard naming rules: start with [a-zA-Z_], followed by [a-zA-Z0-9_]*.
+
+MCQ SET 6: Mixed & Advanced Questions
+These questions combine concepts across all chapters — expect these in competitive exams.
+Q47. Which of the following is NOT detected during lexical 
+
+--- Chunk 85 ---
+h of the following is NOT detected during lexical analysis?
+(A) Illegal character (e.g., '@' in Java)
+(B) Unterminated string literal
+(C) Using a variable before declaration ✓
+(D) Invalid number format
+■ Undeclared variable usage is a semantic error, not a lexical error. Lexical analysis only recogn
+
+--- Chunk 86 ---
+ not a lexical error. Lexical analysis only recognises
+token patterns.
+Q48. The sentence 'if ( x + 1 )' — which phase detects a missing 'then' or block?
+(A) Lexical Analysis
+(B) Syntax Analysis ✓
+(C) Semantic Analysis
+(D) Code Generation
+■ Missing syntactic elements (like a missing block after 'if')
+
+--- Chunk 87 ---
+ntactic elements (like a missing block after 'if') are detected by the syntax analyser (parser).
+Q49. An LL(1) parser CANNOT handle grammars that are:
+(A) Right-recursive
+(B) Left-recursive ✓
+(C) Unambiguous
+(D) Context-free
+■ Left-recursive grammars cause LL parsers to loop infinitely. Left-recursi
+
+--- Chunk 88 ---
+ cause LL parsers to loop infinitely. Left-recursion must be eliminated for LL
+parsing.
+Q50. Which of the following pairs is CORRECT?
+(A) Lexer produces AST; Parser produces tokens
+(B) Lexer produces tokens; Parser produces parse tree ✓
+(C) Parser produces tokens; Semantic analyser produces AST
+(D) 
+
+--- Chunk 89 ---
+oduces tokens; Semantic analyser produces AST
+(D) Lexer produces grammar; Parser produces tokens
+■ Correct pipeline: Lexer → Token stream; Parser → Parse tree/AST.
+Q51. In a grammar, ε (epsilon) in a production means:
+(A) The rule always fails
+(B) The non-terminal can derive the empty string ✓
+(C) T
+
+--- Chunk 90 ---
+e non-terminal can derive the empty string ✓
+(C) The token is optional in the lexer
+(D) The production has infinite alternatives
+■ An ε-production (A → ε) means the non-terminal A can be replaced by nothing (empty string).
+Q52. Context-Free Grammars are called 'context-free' because:
+(A) They work w
+
+--- Chunk 91 ---
+are called 'context-free' because:
+(A) They work without any grammar context
+(B) A non-terminal can be replaced regardless of surrounding symbols ✓
+(C) They are free from ambiguity
+(D) They do not require a start symbol
+
+■ In CFGs, production rules A → α apply regardless of what symbols surround A —
+
+--- Chunk 92 ---
+ → α apply regardless of what symbols surround A — they are
+context-independent.
+Q53. The parse table in LL(1) parsing is indexed by:
+(A) Non-terminal and current input token ✓
+(B) Current state and production number
+(C) Stack top and grammar rule
+(D) Token pair (previous, current)
+■ LL(1) parse tab
+
+--- Chunk 93 ---
+) Token pair (previous, current)
+■ LL(1) parse tables are 2D: rows = non-terminals, columns = terminals (lookahead token).
+Q54. Which tool is commonly used to automatically generate LR parsers from a grammar?
+(A) lex / flex
+(B) grep
+(C) yacc / bison ✓
+(D) sed
+■ yacc (Yet Another Compiler Compiler) a
+
+--- Chunk 94 ---
+✓
+(D) sed
+■ yacc (Yet Another Compiler Compiler) and its GNU version bison generate LR parsers from BNF
+grammar specifications.
+Q55. Syntax analysis can be thought of as answering the question:
+(A) 'What do the tokens mean?'
+(B) 'Does this sequence of tokens form a valid program according to the gra
+
+--- Chunk 95 ---
+f tokens form a valid program according to the grammar?' ✓
+(C) 'What machine code should be generated?'
+(D) 'Are all variables properly typed?'
+■ Syntax analysis checks structural validity — do the tokens follow the grammar rules?
+Q56. When building a compiler for the Jack language, which grammar fe
+
+--- Chunk 96 ---
+a compiler for the Jack language, which grammar feature makes
+recursive descent parsing straightforward?
+(A) Jack is left-recursive
+(B) One token of lookahead is always sufficient to choose the correct production ✓
+(C) Jack has no grammar rules
+(D) The Jack grammar is ambiguous
+■ The Jack grammar is
+
+--- Chunk 97 ---
+he Jack grammar is ambiguous
+■ The Jack grammar is designed to be LL(1) — one token lookahead always uniquely determines which
+production to apply.
+Q57. A symbol table is built during which phase?
+(A) Lexical Analysis
+(B) Syntax Analysis
+(C) Semantic Analysis ✓
+(D) Code Generation
+■ The symbol table
+
+--- Chunk 98 ---
+ Analysis ✓
+(D) Code Generation
+■ The symbol table (storing variable names, types, scopes) is constructed during semantic analysis.
+Q58. Which statement about parse trees and ASTs is TRUE?
+(A) Parse trees are always smaller than ASTs
+(B) ASTs contain all punctuation nodes; parse trees do not
+(C) AST
+
+--- Chunk 99 ---
+ all punctuation nodes; parse trees do not
+(C) ASTs are more compact because they omit syntactic sugar nodes ✓
+(D) ASTs and parse trees are identical
+■ ASTs strip out punctuation and parentheses, keeping only semantically meaningful nodes — making
+them more compact than full parse trees.
+
+
+QUICK REF
+
+--- Chunk 100 ---
+em more compact than full parse trees.
+
+
+QUICK REFERENCE CHEAT SHEET
+Term
+Definition
+Exam Tip
+Token
+Classification of a lexeme (type + value)
+Token ≠ Lexeme
+Lexeme
+Actual character sequence in source
+Lexeme → gets classified as token
+Scanner/Lexer
+Phase 1: chars → tokens
+Also called tokeniser
+Parser
+
+--- Chunk 101 ---
+ase 1: chars → tokens
+Also called tokeniser
+Parser
+Phase 2: tokens → parse tree
+Also called syntax analyser
+CFG
+G=(V,Σ,R,S): formal grammar for programming languages
+More powerful than regex
+Terminal
+Token; leaf node in parse tree
+Cannot be expanded
+Non-terminal
+Grammar variable; internal node in pa
+
+--- Chunk 102 ---
+Non-terminal
+Grammar variable; internal node in parse tree
+Expands via production rules
+Parse Tree
+Full concrete syntax tree
+Includes all punctuation
+AST
+Abstract Syntax Tree — compact, no punctuation nodes
+Used for code generation
+LL(k)
+Top-down, left-to-right, leftmost derivation, k lookahead
+k=1 
+
+--- Chunk 103 ---
+ft-to-right, leftmost derivation, k lookahead
+k=1 is most common
+LR(k)
+Bottom-up, left-to-right, rightmost derivation reversed
+More powerful than LL
+Shift
+Push current token onto stack (LR parsing)
+LR operation 1
+Reduce
+Pop RHS, push LHS non-terminal (LR parsing)
+LR operation 2
+FIRST(A)
+Terminals th
+
+--- Chunk 104 ---
+ (LR parsing)
+LR operation 2
+FIRST(A)
+Terminals that begin strings derivable from A
+Used in LL parse table
+FOLLOW(A)
+Terminals that can follow A in any derivation
+Used when FIRST has ε
+Ambiguity
+Multiple parse trees for same string
+Always bad for compilers
+Left Recursion
+A → A α — causes LL parsers 
+
+--- Chunk 105 ---
+pilers
+Left Recursion
+A → A α — causes LL parsers to loop
+Must eliminate for LL
+Jack Tokenizer
+Lexer for the Jack language
+5 token types
+CompilationEngine
+Recursive descent parser for Jack
+One method per grammar rule
+■ Study Strategy: Read each chapter, then answer all MCQs for that chapter before m
+
+--- Chunk 106 ---
+er, then answer all MCQs for that chapter before moving
+on. Review wrong answers, focus on the explanations. Repeat the full MCQ set 2 days before
+your exam. You've got this!
+
+
+
