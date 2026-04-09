@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+chunks.txt
+output.txt
+output.pdf
+.env
